@@ -1,0 +1,146 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=0.72in]{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.45em}
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{HS 720 Assignment 2}
+\rhead{Raster Classification and Analysis}
+\cfoot{\thepage}
+\captionsetup{font=small,labelfont=bf}
+
+\newcommand{\asset}[1]{\includegraphics[width=\linewidth,height=0.40\textheight,keepaspectratio]{assets/#1}}
+\newcommand{\swatch}[2]{\textcolor{#1}{\rule{1.1em}{1.1em}}\, #2}
+
+\begin{document}
+
+\begin{titlepage}
+\thispagestyle{empty}
+\centering
+\vspace*{1.1cm}
+{\Large\textbf{HS 720: Humans and Spaces in Deep Time}\par}
+\vspace{0.35cm}
+{\large Assignment 2\par}
+\vspace{1.1cm}
+{\LARGE\bfseries Raster Classification and Analysis\par}
+\vspace{0.35cm}
+{\Large Built-up Change in Bhavani, 2017--2025\par}
+\vfill
+\begin{tabular}{ll}
+\textbf{Name:} & Hari Vikinesh\\
+\textbf{Roll number:} & 25M1229\\
+\textbf{Program:} & EE6\\
+\end{tabular}
+\vfill
+{\large November 2026\par}
+\end{titlepage}
+
+\section{Objective and data}
+This analysis maps change in built-up and non-built-up land cover across the selected Bhavani study area over eight years. Annual ESRI Land Cover rasters for 2017 and 2025 were clipped to the study boundary, reclassified to a binary scheme, and compared using raster change detection in QGIS.
+% The input layers use a 10 m pixel size; the reclassification dialog identifies the projected CRS as EPSG:32643.
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.48\linewidth}\centering
+\asset{2017_bhavani.png}\\[-0.2em]
+{\small 2017 input land-cover map}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}\centering
+\asset{2025_bhavani.png}\\[-0.2em]
+{\small 2025 input land-cover map}
+\end{minipage}
+\caption{ESRI land-cover inputs for the two comparison years.}
+\end{figure}
+
+\section{QGIS workflow and reclassification}
+The rasters were clipped using the Bhavani boundary and processed with QGIS Raster Analysis \emph{Reclassify by Table}. Following the supplied course tutorial, source class 7 was treated as built-up; all remaining source classes were grouped as non-built-up. The table used inclusive range boundaries (minimum $\leq$ value $\leq$ maximum):
+
+\begin{center}
+\begin{tabular}{cll}
+\toprule
+Source value(s) & Output value & Category\\
+\midrule
+0--6 & 0 & Non-built-up\\
+7 & 1 & Built-up\\
+8--255 & 0 & Non-built-up\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[H]
+\centering
+\asset{clip_mask_bhavani.png}
+\caption{Bhavani boundary mask used to extract the study area from the land-cover raster.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\asset{reclassification.png}
+\caption{QGIS Reclassify by Table parameters and the class ranges used for the 2017 raster. The same classification rule was applied to 2025.}
+\end{figure}
+
+\section{Binary maps and change detection}
+The binary maps show the spatial distribution of the two classes in each year. For these provided map renders, built-up is shown in light green in 2017 and green in 2025; non-built-up is purple in 2017 and magenta in 2025. The change raster records transitions between the two binary maps.
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.48\linewidth}\centering
+\asset{2017_reclassified.png}\\[-0.2em]
+{\small 2017: \swatch{green!55!yellow}{Built-up (1)}\quad\swatch{violet}{Non-built-up (0)}}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}\centering
+\asset{2025_reclassified.png}\\[-0.2em]
+{\small 2025: \swatch{green!70!black}{Built-up (1)}\quad\swatch{magenta}{Non-built-up (0)}}
+\end{minipage}
+\caption{Reclassified binary maps for the two comparison years.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\asset{changes_over_year.png}
+\caption{Built-up change between 2017 and 2025. Red (+1) marks pixels classified as built-up in 2025 but not 2017; green ($-1$) marks pixels classified as built-up in 2017 but not 2025; blue (0) marks no change.}
+\end{figure}
+
+\section{Area statistics}
+The unique-value report gives the pixel count and area for each change value. At 10 m by 10 m per pixel, each pixel represents 100 m\textsuperscript{2}. The area values below are converted from the report's square-metre areas.
+
+\begin{center}
+\begin{tabular}{clrr}
+\toprule
+Change value & Interpretation & Pixels & Area (ha)\\
+\midrule
+$-1$ & Built-up loss & 3,759 & 37.59\\
+0 & Remains unchanged & 245,960 & 2,459.60\\
+1 & Built-up gain & 18,814 & 188.14\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The mapped gain exceeds the mapped loss, giving a net built-up increase of 15,055 pixels, or approximately \textbf{150.55 ha}, over the study period.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\linewidth,height=0.39\textheight,keepaspectratio]{assets/raster_analysis.png}
+\caption{Raster unique-value output used for the change-class counts and areas.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\linewidth,height=0.36\textheight,keepaspectratio]{assets/qgis_unique_value_report.png}
+\caption{QGIS Raster Layer Unique Values Report processing dialog.}
+\end{figure}
+
+\section{Conclusion}
+The 2017--2025 comparison indicates a net increase in built-up area within the Bhavani study area. The change map locates this gain and the smaller areas of built-up loss, while the binary maps show the classified land-cover pattern at each date.
+
+\end{document}
