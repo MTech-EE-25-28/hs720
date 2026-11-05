@@ -1,3 +1,32 @@
-
-.DS_Store
 reading
+# QGIS project backup and lock files
+*.qgs~
+*.qgd~
+.qgis~
+*.qgs.lock
+
+# Shapefile spatial index & lock files (often regenerated automatically)
+*.qix
+*.lock
+
+# Temporary and local GIS files
+*.tmp
+*.log
+.qt/
+.pytest_cache/
+
+# Large Geospatial Datasets (Highly recommended to ignore and store elsewhere)
+# Uncomment these if you don't want giant data files in your Git history:
+# *.gpkg
+# *.shp
+# *.dbf
+# *.shx
+# *.prj
+# *.tif
+# *.tiff
+# *.mbtiles
+
+# OS-specific files
+.DS_Store
+Thumbs.db
+
